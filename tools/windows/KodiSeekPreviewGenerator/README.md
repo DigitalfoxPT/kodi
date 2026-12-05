@@ -1,6 +1,6 @@
 # Kodi 21.3 Seek Preview
 
-Aplicação WinUI 3 para Windows que cria sidecars de preview para a versão Android TV deste fork.
+Aplicação WinUI 3 para Windows 11 26H2 x64 que cria ficheiros BIF para a utilização de previews no Kodi.
 
 Para cada vídeo é criado exatamente um ficheiro BIF na mesma pasta e com o mesmo nome-base:
 
@@ -48,7 +48,7 @@ O leitor Android está em `xbmc/video/VideoGeneratedImageFileLoader.cpp` na raiz
 
 ## Desenvolvimento
 
-Os projetos `App`, `Core`, `Launcher` e os testes estão respetivamente em `src/` e `tests/`. A aplicação usa .NET 10 e Windows App SDK 2.7.0. O pacote publicado é x64 e inclui os runtimes, FFmpeg 9.1, avisos de licença e `Data/FFMPEG-VERSION.txt`.
+Os projetos `App`, `Core`, `Launcher` e os testes estão respetivamente em `src/` e `tests/`. A aplicação usa .NET 10 e os componentes WinUI e Runtime do Windows App SDK 2.7.0. O pacote portátil inclui os runtimes, FFmpeg 9.1, avisos de licença e `Data/FFMPEG-VERSION.txt`. O script `Trim-Package.ps1` retira os símbolos de depuração do gerador e os recursos MUI de idiomas além do português de Portugal e do inglês dos EUA.
 
 A referência para compilação e testes é `.github/workflows/build-seek-preview-generator.yml` na raiz do repositório. O publish .NET cria a aplicação em `Data`; o workflow acrescenta FFmpeg e compila o launcher `Kodi.exe` em C++. Os testes existentes verificam a escrita BIF e a abertura das janelas da aplicação/launcher.
 

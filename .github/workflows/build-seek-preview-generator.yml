@@ -14,7 +14,7 @@ concurrency:
 jobs:
   build-windows-x64:
     name: WinUI 3 x64
-    runs-on: windows-2022
+    runs-on: windows-2025
     timeout-minutes: 45
 
     steps:
@@ -102,43 +102,18 @@ jobs:
           }
           Copy-Item -LiteralPath $ffmpeg.FullName `
             -Destination "${{ runner.temp }}/KodiSeekPreviewGenerator/Data/ffmpeg.exe"
+          $ffmpegLicense = Join-Path $ffmpeg.Directory.Parent.FullName "LICENSE"
+          Copy-Item -LiteralPath $ffmpegLicense `
+            -Destination "${{ runner.temp }}/KodiSeekPreviewGenerator/Data/FFMPEG-LICENSE.txt"
           & "${{ runner.temp }}/KodiSeekPreviewGenerator/Data/ffmpeg.exe" -version |
             Set-Content "${{ runner.temp }}/KodiSeekPreviewGenerator/Data/FFMPEG-VERSION.txt"
           if ($LASTEXITCODE -ne 0) { throw "Bundled FFmpeg failed its version check" }
 
-      - name: Keep Portuguese language resources
+      - name: Trim Windows package
         shell: pwsh
-        run: |
-          $dataDirectory = [System.IO.Path]::GetFullPath(
-            (Join-Path $env:RUNNER_TEMP "KodiSeekPreviewGenerator/Data"))
-          $runnerTemp = [System.IO.Path]::GetFullPath($env:RUNNER_TEMP)
-          if (-not $dataDirectory.StartsWith(
-              $runnerTemp + [System.IO.Path]::DirectorySeparatorChar,
-              [System.StringComparison]::OrdinalIgnoreCase)) {
-            throw "Package data directory is outside RUNNER_TEMP"
-          }
-
-          $keptCultures = @("pt-PT", "en-US")
-          foreach ($folder in Get-ChildItem -LiteralPath $dataDirectory -Directory) {
-            try {
-              $null = [System.Globalization.CultureInfo]::GetCultureInfo($folder.Name)
-            }
-            catch {
-              continue
-            }
-
-            if ($keptCultures -contains $folder.Name) {
-              continue
-            }
-
-            $resolvedFolder = [System.IO.Path]::GetFullPath($folder.FullName)
-            if (-not $resolvedFolder.StartsWith(
-                $dataDirectory + [System.IO.Path]::DirectorySeparatorChar,
-                [System.StringComparison]::OrdinalIgnoreCase)) {
-              throw "Refusing to remove a folder outside the package data directory"
-            }
-            Remove-Item -LiteralPath $resolvedFolder -Recurse -Force
-          }
+        run: >-
+          ./tools/windows/KodiSeekPreviewGenerator/Trim-Package.ps1
+          -DataDirectory "${{ runner.temp }}/KodiSeekPreviewGenerator/Data"
 
       - name: Build tidy package launcher
         shell: pwsh
