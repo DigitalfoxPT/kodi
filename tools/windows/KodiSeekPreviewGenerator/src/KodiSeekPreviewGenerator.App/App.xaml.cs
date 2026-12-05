@@ -28,7 +28,7 @@ public partial class App : Application
             var window = new MainWindow();
             _window = window;
             window.Activate();
-            window.ApplyWindowChrome();
+            window.ApplyWindowIcon();
         }
         catch (Exception exception)
         {
@@ -65,7 +65,7 @@ internal static class StartupDiagnostics
             MessageBox(0,
                 $"Não foi possível abrir a aplicação.{Environment.NewLine}{Environment.NewLine}" +
                 $"O diagnóstico foi guardado em:{Environment.NewLine}{logPath}",
-                "Kodi Seek Preview Generator",
+                MainWindow.AppTitle,
                 MbIconError);
         }
         catch

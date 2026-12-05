@@ -1,0 +1,61 @@
+name: Release Windows Seek Preview Generator
+
+on:
+  push:
+    tags: ['seek-preview-generator-*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-windows-generator-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    uses: ./.github/workflows/build-seek-preview-generator.yml
+
+  publish:
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: kodi-seek-preview-generator-win-x64
+          path: release/KodiSeekPreviewGenerator
+      - name: Package verified Windows build
+        run: |
+          set -euo pipefail
+          cd release
+          test -s KodiSeekPreviewGenerator/Kodi.exe
+          test -s KodiSeekPreviewGenerator/Data/KodiSeekPreviewGenerator.App.exe
+          test -s KodiSeekPreviewGenerator/Data/ffmpeg.exe
+          zip -qr KodiSeekPreviewGenerator-win-x64.zip KodiSeekPreviewGenerator
+          sha256sum KodiSeekPreviewGenerator-win-x64.zip > SHA256SUMS.txt
+      - name: Publish Windows generator
+        run: |
+          set -euo pipefail
+          version_info="$(head -n 1 release/KodiSeekPreviewGenerator/Data/FFMPEG-VERSION.txt | tr -d '\r')"
+          notes="$(mktemp)"
+          cat >"$notes" <<EOF
+          Atualização do Kodi Seek Preview Generator para Windows x64.
+
+          - Windows App SDK 2.7.0 e .NET 10.0.15 incluídos.
+          - FFmpeg incluído: $version_info
+          - Interface WinUI 3 com tema do Windows, controlos nativos de progresso e estado e seletor de pastas do Windows App SDK.
+          - Extraia o ZIP completo e abra KodiSeekPreviewGenerator/Kodi.exe.
+
+          O APK Android TV está disponível na [release Kodi 21.3 Seek Preview](https://github.com/${GH_REPO}/releases/tag/seek-preview-2026.10.10).
+          EOF
+          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" --verify-tag --draft \
+              --title "Kodi 21.3 Seek Preview" --notes-file "$notes"
+          fi
+          gh release upload "$RELEASE_TAG" release/KodiSeekPreviewGenerator-win-x64.zip release/SHA256SUMS.txt --clobber
+          gh release edit "$RELEASE_TAG" --draft=false --latest=false

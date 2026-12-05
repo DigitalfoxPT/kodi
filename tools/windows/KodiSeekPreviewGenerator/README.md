@@ -1,4 +1,4 @@
-# Kodi Seek Preview Generator
+# Kodi 21.3 Seek Preview
 
 Aplicação WinUI 3 para Windows que cria sidecars de preview para a versão Android TV deste fork.
 
@@ -48,7 +48,7 @@ O leitor Android está em `xbmc/video/VideoGeneratedImageFileLoader.cpp` na raiz
 
 ## Desenvolvimento
 
-Os projetos `App`, `Core`, `Launcher` e os testes estão respetivamente em `src/` e `tests/`. A aplicação usa .NET 10 e Windows App SDK 2.5.1. O pacote publicado é x64 e inclui os runtimes, `Data/ffmpeg.exe`, avisos de licença e `Data/FFMPEG-VERSION.txt`.
+Os projetos `App`, `Core`, `Launcher` e os testes estão respetivamente em `src/` e `tests/`. A aplicação usa .NET 10 e Windows App SDK 2.7.0. O pacote publicado é x64 e inclui os runtimes, FFmpeg 9.1, avisos de licença e `Data/FFMPEG-VERSION.txt`.
 
 A referência para compilação e testes é `.github/workflows/build-seek-preview-generator.yml` na raiz do repositório. O publish .NET cria a aplicação em `Data`; o workflow acrescenta FFmpeg e compila o launcher `Kodi.exe` em C++. Os testes existentes verificam a escrita BIF e a abertura das janelas da aplicação/launcher.
 

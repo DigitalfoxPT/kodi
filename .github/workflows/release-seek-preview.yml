@@ -3,6 +3,12 @@ name: Release Android TV and Windows generator
 on:
   push:
     branches: [android-tv-seek-preview]
+    paths-ignore:
+      - 'README.md'
+      - 'tools/windows/KodiSeekPreviewGenerator/**'
+      - '.github/workflows/build-seek-preview-generator.yml'
+      - '.github/workflows/release-seek-preview-generator.yml'
+      - '.github/workflows/release-seek-preview.yml'
   workflow_dispatch:
 
 permissions:
@@ -67,7 +73,7 @@ jobs:
             test "$TAG_SHA" = "$GITHUB_SHA" || { echo 'Release tag points at a different commit'; exit 1; }
           else
             gh release create "$RELEASE_TAG" --target "$GITHUB_SHA" --draft \
-              --title "Kodi 21.3 Seek Preview - 2026.10.10" \
+              --title "Kodi 21.3 Seek Preview" \
               --notes-file docs/SEEK-PREVIEW-RELEASE.md
           fi
           gh release upload "$RELEASE_TAG" release/assets/* --clobber
