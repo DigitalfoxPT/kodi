@@ -67,8 +67,12 @@ jobs:
           $application = Join-Path `
             $env:RUNNER_TEMP `
             "KodiSeekPreviewGenerator/Data/KodiSeekPreviewGenerator.App.exe"
+          $resourceIndex = [IO.Path]::ChangeExtension($application, ".pri")
+          if (-not (Test-Path -LiteralPath $resourceIndex -PathType Leaf)) {
+            throw "Published application is missing the WinUI resource index"
+          }
           $process = Start-Process -FilePath $application -PassThru
-          Start-Sleep -Seconds 8
+          Start-Sleep -Seconds 20
           $process.Refresh()
           if ($process.HasExited) {
             throw "Published application exited during its startup test"

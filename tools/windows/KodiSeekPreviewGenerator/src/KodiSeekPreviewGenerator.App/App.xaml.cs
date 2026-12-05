@@ -27,8 +27,8 @@ public partial class App : Application
         {
             var window = new MainWindow();
             _window = window;
+            window.ApplyWindowChrome();
             window.Activate();
-            window.ApplyWindowIcon();
         }
         catch (Exception exception)
         {

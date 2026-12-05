@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Runtime.InteropServices;
 using KodiSeekPreviewGenerator.Core;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -8,12 +9,18 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Microsoft.Windows.Storage.Pickers;
 using Windows.Storage;
+using WinRT.Interop;
 
 namespace KodiSeekPreviewGenerator;
 
 public sealed class MainWindow : Window
 {
     internal const string AppTitle = "Kodi 21.3 Seek Preview";
+
+    private const int DwmUseImmersiveDarkMode = 20;
+
+    [DllImport("dwmapi.dll", ExactSpelling = true)]
+    private static extern int DwmSetWindowAttribute(nint window, int attribute, ref int value, int size);
 
     private readonly FrameworkElement _rootLayout;
     private readonly TextBox _folderPathBox;
@@ -205,8 +212,12 @@ public sealed class MainWindow : Window
             _folderPathBox.Text = lastFolder;
     }
 
-    public void ApplyWindowIcon()
+    public void ApplyWindowChrome()
     {
+        int honorDarkMode = 1;
+        _ = DwmSetWindowAttribute(WindowNative.GetWindowHandle(this),
+            DwmUseImmersiveDarkMode, ref honorDarkMode, sizeof(int));
+
         string iconPath = Path.Combine(
             AppContext.BaseDirectory,
             "Assets",
