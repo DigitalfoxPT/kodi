@@ -46,6 +46,7 @@ jobs:
           cat >"$notes" <<EOF
           Atualização do Kodi Seek Preview Generator para Windows x64.
 
+          - Corrigido um erro de arranque ao carregar estilos WinUI.
           - Windows App SDK 2.7.0 e .NET 10.0.15 incluídos.
           - FFmpeg incluído: $version_info
           - Interface WinUI 3 com tema do Windows, controlos nativos de progresso e estado e seletor de pastas do Windows App SDK.

@@ -90,7 +90,7 @@ public sealed class MainWindow : Window
             Spacing = 10,
         };
         _browseButton = CreateButton("Escolher pasta", "\uE8B7");
-        _generateButton = CreateButton("Analisar e gerar previews", "\uE768", true);
+        _generateButton = CreateButton("Analisar e gerar previews", "\uE768");
         _cancelButton = CreateButton("Cancelar", "\uE711");
         _cancelButton.IsEnabled = false;
         _browseButton.AccessKey = "P";
@@ -193,7 +193,6 @@ public sealed class MainWindow : Window
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
         };
         _rootLayout = scroller;
-        _rootLayout.Style = (Style)Application.Current.Resources["GeneratorPageStyle"];
         Content = _rootLayout;
 
         _rootLayout.Loaded += RootLayout_Loaded;
@@ -260,7 +259,7 @@ public sealed class MainWindow : Window
         logo.Source = bitmap;
     }
 
-    private static Button CreateButton(string text, string glyph, bool primary = false)
+    private static Button CreateButton(string text, string glyph)
     {
         var content = new StackPanel
         {
@@ -280,8 +279,6 @@ public sealed class MainWindow : Window
             MinHeight = 40,
         };
         AutomationProperties.SetName(button, text);
-        if (primary)
-            button.Style = (Style)Application.Current.Resources["GeneratorPrimaryButtonStyle"];
         return button;
     }
 
@@ -289,7 +286,7 @@ public sealed class MainWindow : Window
     {
         return new Border
         {
-            Style = (Style)Application.Current.Resources["GeneratorCardStyle"],
+            Padding = new Thickness(16),
             Child = child,
         };
     }

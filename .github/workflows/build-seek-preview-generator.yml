@@ -210,11 +210,12 @@ jobs:
 
           $applicationProcess = Get-Process -Id $applicationProcessInfo.ProcessId
           $applicationProcess.Refresh()
-          if ($applicationProcess.HasExited -or $applicationProcess.MainWindowHandle -eq 0) {
+          if ($applicationProcess.HasExited -or $applicationProcess.MainWindowHandle -eq 0 -or
+              $applicationProcess.MainWindowTitle -cne "Kodi 21.3 Seek Preview") {
             if (-not $applicationProcess.HasExited) {
               Stop-Process -Id $applicationProcess.Id -Force
             }
-            throw "The launched WinUI application did not create a main window"
+            throw "The launcher did not open the expected WinUI main window"
           }
           Write-Host "Opened tidy package window: $($applicationProcess.MainWindowTitle)"
           Stop-Process -Id $applicationProcess.Id -Force

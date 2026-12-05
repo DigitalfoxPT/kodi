@@ -65,7 +65,7 @@ internal static class StartupDiagnostics
             MessageBox(0,
                 $"Não foi possível abrir a aplicação.{Environment.NewLine}{Environment.NewLine}" +
                 $"O diagnóstico foi guardado em:{Environment.NewLine}{logPath}",
-                MainWindow.AppTitle,
+                MainWindow.AppTitle + " — erro de arranque",
                 MbIconError);
         }
         catch
