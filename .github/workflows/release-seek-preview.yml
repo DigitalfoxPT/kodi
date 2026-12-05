@@ -5,6 +5,8 @@ on:
     branches: [android-tv-seek-preview]
     paths-ignore:
       - 'README.md'
+      - 'docs/README.md'
+      - 'docs/CONTRIBUTING.md'
       - 'tools/windows/KodiSeekPreviewGenerator/**'
       - '.github/workflows/build-seek-preview-generator.yml'
       - '.github/workflows/release-seek-preview-generator.yml'
