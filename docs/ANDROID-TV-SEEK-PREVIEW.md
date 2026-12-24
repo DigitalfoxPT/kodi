@@ -24,7 +24,7 @@ O Windows gera os ficheiros numa pasta local ou numa partilha acessível. O Kodi
 
 ## Comportamento do gerador Windows
 
-Aplicação WinUI 3/.NET 10 x64, em português, distribuída como ZIP com runtimes e FFmpeg incluídos. `Kodi.exe` abre `Data/KodiSeekPreviewGenerator.App.exe`.
+Aplicação WinUI 3 para Windows 11 26H2 x64, em português, distribuída como ZIP com runtimes e FFmpeg incluídos. `Kodi.exe` abre `Data/KodiSeekPreviewGenerator.App.exe`.
 
 - Procura recursivamente vídeos nas extensões definidas em `PreviewGenerator.cs`; ignora pastas inacessíveis e processa vídeos sequencialmente.
 - Gera um `.bif` por vídeo. Ignora sidecars válidos cuja data seja igual ou posterior à do vídeo. A validação exige a revisão `KSPG2`, pelo que ficheiros produzidos pelo gerador antigo são regenerados.
@@ -51,25 +51,33 @@ Veja [as instruções do gerador](../tools/windows/KodiSeekPreviewGenerator/READ
 | Comando FFmpeg e progresso | `tools/windows/KodiSeekPreviewGenerator/src/KodiSeekPreviewGenerator.Core/FfmpegRunner.cs` |
 | Escrita e validação BIF | `tools/windows/KodiSeekPreviewGenerator/src/KodiSeekPreviewGenerator.Core/BifFile.cs` |
 
-## Compilação e release
+## Compilação e publicação
 
-O workflow `.github/workflows/release-seek-preview.yml` corre num push para esta branch ou por execução manual nesta branch. Chama os dois workflows reutilizáveis:
+O [workflow conjunto](../.github/workflows/release-seek-preview.yml) publica o ZIP Windows x64, o APK Android TV ARMv7 e `SHA256SUMS.txt`. A versão de 24 de dezembro de 2026 usa o APK de outubro sem alterações. O job de publicação verifica o SHA-256 face ao ficheiro original e valida a assinatura com `apksigner`.
 
-- `build-android-tv.yml`: Ubuntu 22.04, Java 17, NDK `21.4.7075529`, plataforma Android 34, build-tools 33.0.1, API NDK 30, alvo ARMv7. Compila as dependências, Kodi e APK. Restaura `ANDROID_KEYSTORE_BASE64` para manter a assinatura existente.
-- `build-seek-preview-generator.yml`: Windows 2022, .NET 10, WinUI 3 x64. Corre os testes BIF, audita pacotes NuGet diretos/transitivos, publica self-contained, verifica a janela, inclui FFmpeg e compila/testa o launcher.
+### Preparar a próxima versão
 
-Só depois de os dois jobs passarem, a release recebe APK, ZIP Windows e `SHA256SUMS.txt`; o draft é então publicado. Os artefactos de Actions expiram ao fim de 30 dias. A release guarda os downloads publicados.
+1. Na branch `android-tv-seek-preview`, defina uma nova etiqueta em `RELEASE_TAG` no workflow conjunto. Cada versão publicada tem uma etiqueta própria.
+2. Verifique as alterações aos projetos. Alterações apenas ao gerador Windows, aos README e aos workflows indicados em `paths-ignore` não iniciam a publicação conjunta.
+3. Atualize as [notas da versão](SEEK-PREVIEW-RELEASE.md) por último. Um push com alterações a esse ficheiro inicia a publicação. Por predefinição, a execução compila ambas as aplicações. Use `[skip ci]` na mensagem para uma correção exclusivamente documental sem publicação.
+4. Apenas se pretender distribuir exatamente o APK de outubro de 2026, inclua `[reuse-apk-2026.10.10]` na mensagem do último commit do push. Essa opção ignora as alterações Android posteriores. Não a utilize após alterações ao leitor ou ao formato BIF.
+5. Confirme os três ficheiros na release e atualize as ligações no [README](../README.md). Os artefactos temporários do Actions expiram após 30 dias.
 
-O tag configurado é `seek-preview-2026.10.10`. Para uma futura versão, atualize o tag, o título e as notas no workflow antes de publicar: o job rejeita um tag existente que aponte para outro commit. Uma repetição para o mesmo commit pode substituir os assets desse tag.
+O [workflow exclusivo do Windows](../.github/workflows/release-seek-preview-generator.yml) responde a etiquetas `seek-preview-generator-*`. Publica apenas o ZIP e o respetivo SHA-256. Antes de o usar, reveja as notas fixas desse workflow.
 
-Comandos de referência do gerador, a executar com o SDK .NET 10 instalado:
+### Ambiente de compilação
+
+- [Android TV](../.github/workflows/build-android-tv.yml). Ubuntu 22.04, Java 17, NDK 21.4.7075529, plataforma Android 34, Build Tools 33.0.1 e API NDK 30. A compilação ARMv7 requer o segredo `ANDROID_KEYSTORE_BASE64` para preservar a assinatura.
+- [Windows](../.github/workflows/build-seek-preview-generator.yml). Windows Server 2025, .NET SDK 10.0.405, runtime 10.0.16, WinUI e Runtime do Windows App SDK 2.7.2. O processo verifica o SHA-256 do FFmpeg 9.1, testa a aplicação e compila o launcher com as ferramentas C++ do Visual Studio.
+
+Na raiz do repositório, com o SDK indicado, execute os testes e publique a aplicação Windows localmente.
 
 ```powershell
 dotnet run --project tools/windows/KodiSeekPreviewGenerator/tests/KodiSeekPreviewGenerator.Core.SmokeTests/KodiSeekPreviewGenerator.Core.SmokeTests.csproj --configuration Release
 dotnet publish tools/windows/KodiSeekPreviewGenerator/src/KodiSeekPreviewGenerator.App/KodiSeekPreviewGenerator.App.csproj --configuration Release --runtime win-x64 --self-contained true --property Platform=x64 --output work/publish/Data
 ```
 
-O publish isolado não inclui o download de FFmpeg nem a compilação do launcher; para o pacote completo siga o workflow Windows. Para o Android, siga o workflow e [o guia original](README.Android.md).
+O comando `dotnet publish` cria apenas a aplicação. Para incluir o FFmpeg e compilar o launcher, siga o workflow Windows. Para o Android, siga o workflow e [o guia original](README.Android.md).
 
 ## Validação e manutenção
 
@@ -77,14 +85,4 @@ Os testes BIF verificam cabeçalho, contagem, intervalo, timestamps, sentinel, r
 
 Para testar manualmente: vídeo com BIF e sem BIF; navegação em 00:37; OK e Voltar; vídeo previamente pausado; princípio/fim do vídeo; sidecar substituído; ficheiro numa partilha; cancelamento e reabertura do gerador.
 
-As [notas da release](SEEK-PREVIEW-RELEASE.md) registam as correções oficiais Omega integradas e as bibliotecas atualizadas. As dependências nativas do Kodi 21.3 continuam antigas: OpenSSL 1.1.1w, libcurl 8.10.0, libxml2 2.10.3 e FFmpeg 6.0.1. OpenSSL 1.1.1 está fora de suporte público e existem avisos posteriores para libcurl. A migração precisa de adaptar e testar o build Android; a auditoria NuGet não cobre estas bibliotecas.
-
-O histórico desta branch foi consolidado num único commit chamado `Kodi 21.3`, a pedido do proprietário. Não use esse histórico para reconstruir a evolução da funcionalidade; use este guia, o código e as notas da release. As outras branches e tags herdadas do Kodi mantêm o seu histórico.
-
-## Configurações do fork
-
-A branch mantém apenas os três workflows usados pelo projeto: release, compilação Android e compilação do gerador Windows. Foram removidos os workflows exclusivos do upstream para Doxygen, Weblate e sincronização de traduções, bem como o CODEOWNERS dos mantenedores upstream, as regras do Mergeable e a lista de commits antigos ignorados por git blame.
-
-No repositório, os workflows herdados Doxygen, Weblate, SonarQube e sincronização de traduções estão desativados para evitar execuções `skipped` causadas por pushes na `master`. O workflow de stale issues já estava desativado. O workflow da release permanece ativo.
-
-As execuções antigas de Actions e os seus artefactos temporários foram eliminados. Os downloads publicados encontram-se na release. O tag `seek-preview-2026.10.10` conserva o snapshot usado para compilar os programas; a limpeza posterior da branch altera apenas configurações e documentação, sem alterar o código das aplicações.
+As [notas da release](SEEK-PREVIEW-RELEASE.md) identificam as bibliotecas atualizadas e a origem do APK. As dependências nativas do Kodi 21.3 continuam antigas: OpenSSL 1.1.1w, libcurl 8.10.0, libxml2 2.10.3 e FFmpeg 6.0.1. OpenSSL 1.1.1 está fora de suporte público e existem avisos posteriores para libcurl. A migração precisa de adaptar e testar o build Android; a auditoria NuGet não cobre estas bibliotecas.
