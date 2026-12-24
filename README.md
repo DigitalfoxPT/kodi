@@ -1,13 +1,30 @@
 # Kodi 21.3 Seek Preview
 
-Gerador portátil de pré-visualizações para **Windows 11 26H2 x64**. O executável `Kodi.exe` percorre a pasta de vídeos e as subpastas e cria um ficheiro `.bif` por vídeo, com imagens de 10 em 10 segundos. Cada BIF fica junto do vídeo, com o mesmo nome-base.
+O gerador Windows cria um ficheiro `.bif` junto de cada vídeo, com imagens a cada 10 segundos. O Kodi para Android TV lê essas imagens quando utiliza as setas do comando.
 
-## Descarregar e usar
+## Windows 11 26H2 x64
 
-1. Descarregue o [ZIP do gerador Windows 11 26H2 x64](https://github.com/DigitalfoxPT/kodi/releases/download/seek-preview-win11-26h2-2026.12.05.1/KodiSeekPreviewGenerator-win-x64.zip).
+1. Descarregue o [ZIP do gerador Windows 11 26H2 x64](https://github.com/DigitalfoxPT/kodi/releases/download/seek-preview-2026.12.24/KodiSeekPreviewGenerator-win-x64.zip).
 2. Extraia o ZIP completo. Abra `KodiSeekPreviewGenerator/Kodi.exe` e mantenha a pasta `Data` ao lado.
 3. Clique em **Escolher pasta**, selecione a pasta principal dos vídeos e clique em **Analisar e gerar previews**.
 
-O ZIP inclui o .NET, o Windows App SDK e o FFmpeg. O gerador reutiliza os BIF válidos e atualizados.
+O ZIP inclui o .NET 10.0.16, os componentes WinUI e Runtime do Windows App SDK 2.7.2 e o FFmpeg 9.1. O gerador reutiliza os BIF válidos e atualizados.
 
-[Notas da versão e checksum SHA-256](https://github.com/DigitalfoxPT/kodi/releases/tag/seek-preview-win11-26h2-2026.12.05.1) · [Documentação do gerador](tools/windows/KodiSeekPreviewGenerator/README.md)
+## Android TV ARMv7
+
+[Descarregar o APK do Kodi 21.3 Seek Preview](https://github.com/DigitalfoxPT/kodi/releases/download/seek-preview-2026.12.24/kodiapp-armeabi-v7a-release.apk). É o mesmo APK de 10 de outubro de 2026. Se já tem essa versão, basta atualizar o gerador Windows.
+
+O Kodi precisa de acesso aos ficheiros `.bif` junto dos respetivos vídeos.
+
+No tema Estuary, use as setas esquerda e direita para escolher uma imagem. Prima **OK** para avançar até à posição selecionada ou **Voltar** para cancelar.
+
+## Verificar os downloads
+
+Descarregue [SHA256SUMS.txt](https://github.com/DigitalfoxPT/kodi/releases/download/seek-preview-2026.12.24/SHA256SUMS.txt). Na pasta dos downloads, execute o comando correspondente no PowerShell e compare o valor de `Hash` com a linha do mesmo ficheiro.
+
+```powershell
+Get-FileHash .\KodiSeekPreviewGenerator-win-x64.zip -Algorithm SHA256
+Get-FileHash .\kodiapp-armeabi-v7a-release.apk -Algorithm SHA256
+```
+
+[Guia técnico](docs/ANDROID-TV-SEEK-PREVIEW.md) · [Notas da versão](https://github.com/DigitalfoxPT/kodi/releases/tag/seek-preview-2026.12.24) · [Documentação do gerador](tools/windows/KodiSeekPreviewGenerator/README.md)
