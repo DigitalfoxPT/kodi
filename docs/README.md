@@ -1,6 +1,13 @@
 ![Kodi Logo](resources/banner_slim.png)
 
-# Kodi's Documentation Home
+# Kodi 21.3 Seek Preview
+
+- [Instalação e utilização no Windows e Android TV](../README.md)
+- [Funcionamento, compilação e publicação](ANDROID-TV-SEEK-PREVIEW.md)
+- [Gerador Windows e formato dos ficheiros BIF](../tools/windows/KodiSeekPreviewGenerator/README.md)
+- [Notas da versão e limitações do APK](SEEK-PREVIEW-RELEASE.md)
+
+## Kodi upstream documentation
 Welcome to Kodi's documentation home. Geared at developers, it contains platform specific build guides, **[code guidelines](CODE_GUIDELINES.md)**, a **[git guide](GIT-FU.md)** streamlined for Kodi's workflow and Doxygen's resources, ready to generate **[code documentation](doxygen/README.md)**.
 
 For the original Kodi development process, see the [upstream contributing guide](https://github.com/xbmc/xbmc/blob/21.3-Omega/docs/CONTRIBUTING.md).
