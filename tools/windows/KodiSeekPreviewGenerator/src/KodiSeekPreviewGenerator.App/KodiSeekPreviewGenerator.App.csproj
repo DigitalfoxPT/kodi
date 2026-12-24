@@ -8,7 +8,6 @@
     <ApplicationIcon>Assets\KodiSeekPreviewGenerator.ico</ApplicationIcon>
     <Platforms>x64</Platforms>
     <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
-    <RuntimeFrameworkVersion>10.0.16</RuntimeFrameworkVersion>
     <UseWinUI>true</UseWinUI>
     <!-- Generate the PRI for WinUI themes, even though the app is unpackaged. -->
     <EnableMsixTooling>true</EnableMsixTooling>
