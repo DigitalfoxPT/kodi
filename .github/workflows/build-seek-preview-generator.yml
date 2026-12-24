@@ -24,7 +24,7 @@ jobs:
       - name: Set up .NET 10
         uses: actions/setup-dotnet@v6.0.0
         with:
-          dotnet-version: 10.0.404
+          dotnet-version: 10.0.405
 
       - name: Validate BIF writer
         run: >-
@@ -67,6 +67,9 @@ jobs:
           $application = Join-Path `
             $env:RUNNER_TEMP `
             "KodiSeekPreviewGenerator/Data/KodiSeekPreviewGenerator.App.exe"
+          if (-not (Test-Path -LiteralPath (Join-Path (Split-Path $application) "coreclr.dll"))) {
+            throw "Missing self-contained .NET runtime"
+          }
           $resourceIndex = [IO.Path]::ChangeExtension($application, ".pri")
           if (-not (Test-Path -LiteralPath $resourceIndex -PathType Leaf)) {
             throw "Published application is missing the WinUI resource index"
