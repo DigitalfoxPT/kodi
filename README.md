@@ -1,5 +1,11 @@
 ![Kodi Logo](docs/resources/banner.png)
 
+## Kodi 21.3 Seek Preview
+
+[Gerador Windows x64 e APK Android TV ARMv7](https://github.com/DigitalfoxPT/kodi/releases/latest) · [Instalação e utilização](https://github.com/DigitalfoxPT/kodi/tree/android-tv-seek-preview#readme) · [Guia técnico](https://github.com/DigitalfoxPT/kodi/blob/android-tv-seek-preview/docs/ANDROID-TV-SEEK-PREVIEW.md)
+
+O código do Seek Preview está na branch `android-tv-seek-preview`. A documentação original do Kodi segue abaixo.
+
 <p align="center">
   <strong>
     <a href="https://kodi.tv/">website</a>
