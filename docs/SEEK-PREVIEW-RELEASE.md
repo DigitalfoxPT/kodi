@@ -11,7 +11,7 @@ Esta release inclui as duas aplicações do projeto:
 - WinUI e Runtime do Windows App SDK passam de 2.7.0 para 2.7.2.
 - .NET passa de 10.0.15 para 10.0.16 (SDK 10.0.405). O ZIP inclui o runtime.
 - FFmpeg 9.1 com verificação SHA-256. A versão completa consta de `Data/FFMPEG-VERSION.txt`.
-- Testes de escrita BIF, auditoria NuGet e testes de arranque da aplicação e do launcher.
+- Verificação do runtime incluído, testes de escrita BIF, auditoria NuGet e testes de arranque da aplicação e do launcher.
 
 ## Android TV ARMv7
 
