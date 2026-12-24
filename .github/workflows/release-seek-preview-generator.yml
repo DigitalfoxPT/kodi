@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   prune-tags:
-    if: github.repository == 'DigitalfoxPT/kodi' && github.ref == 'refs/heads/android-tv-seek-preview' && github.event.before == '81c6148eb3d270da8c5dfb0f85d510997b4cdb3f' && github.run_attempt == 1
+    if: github.repository == 'DigitalfoxPT/kodi' && github.ref == 'refs/heads/android-tv-seek-preview' && github.event.before == '3b4fc545f880e871c12285b8f095574209eec4ec' && github.run_attempt == 1
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -30,55 +30,7 @@ jobs:
           git remote add origin https://github.com/DigitalfoxPT/kodi.git
           gh auth setup-git
           git ls-remote --tags --refs origin > before.txt
-          grep -Fx "$expected"
-    uses: ./.github/workflows/build-seek-preview-generator.yml
-
-  publish:
-    needs: windows
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-      RELEASE_TAG: ${{ github.ref_name }}
-    steps:
-      - uses: actions/download-artifact@v8.0.2
-        with:
-          name: kodi-seek-preview-generator-win-x64
-          path: release/KodiSeekPreviewGenerator
-      - name: Package verified Windows build
-        run: |
-          set -euo pipefail
-          cd release
-          test -s KodiSeekPreviewGenerator/Kodi.exe
-          test -s KodiSeekPreviewGenerator/Data/KodiSeekPreviewGenerator.App.exe
-          test -s KodiSeekPreviewGenerator/Data/ffmpeg.exe
-          zip -qr KodiSeekPreviewGenerator-win-x64.zip KodiSeekPreviewGenerator
-          sha256sum KodiSeekPreviewGenerator-win-x64.zip > SHA256SUMS.txt
-      - name: Publish Windows generator
-        run: |
-          set -euo pipefail
-          version_info="$(head -n 1 release/KodiSeekPreviewGenerator/Data/FFMPEG-VERSION.txt | tr -d '\r')"
-          notes="$(mktemp)"
-          cat >"$notes" <<EOF
-          Atualização do Kodi Seek Preview Generator para Windows x64.
-
-          - Corrigido um erro de arranque ao carregar estilos WinUI.
-          - Windows App SDK 2.7.0 e .NET 10.0.15 incluídos.
-          - FFmpeg incluído: $version_info
-          - Interface WinUI 3 com tema do Windows, controlos nativos de progresso e estado e seletor de pastas do Windows App SDK.
-          - Extraia o ZIP completo e abra KodiSeekPreviewGenerator/Kodi.exe.
-
-          O APK Android TV está disponível na [release Kodi 21.3 Seek Preview](https://github.com/${GH_REPO}/releases/tag/seek-preview-2026.10.10).
-          EOF
-          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release create "$RELEASE_TAG" --verify-tag --draft \
-              --title "Kodi 21.3 Seek Preview" --notes-file "$notes"
-          fi
-          gh release upload "$RELEASE_TAG" release/KodiSeekPreviewGenerator-win-x64.zip release/SHA256SUMS.txt --clobber
-          gh release edit "$RELEASE_TAG" --draft=false --latest=false
-\t'"$keep" before.txt
+          grep -Fx "$expected"$'\t'"$keep" before.txt
           leases=()
           deletes=()
           while read -r sha ref; do
@@ -92,55 +44,7 @@ jobs:
             git push --atomic "${leases[@]}" origin "${deletes[@]}"
           fi
           git ls-remote --tags --refs origin > after.txt
-          test "$(cat after.txt)" = "$expected"
-    uses: ./.github/workflows/build-seek-preview-generator.yml
-
-  publish:
-    needs: windows
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-      RELEASE_TAG: ${{ github.ref_name }}
-    steps:
-      - uses: actions/download-artifact@v8.0.2
-        with:
-          name: kodi-seek-preview-generator-win-x64
-          path: release/KodiSeekPreviewGenerator
-      - name: Package verified Windows build
-        run: |
-          set -euo pipefail
-          cd release
-          test -s KodiSeekPreviewGenerator/Kodi.exe
-          test -s KodiSeekPreviewGenerator/Data/KodiSeekPreviewGenerator.App.exe
-          test -s KodiSeekPreviewGenerator/Data/ffmpeg.exe
-          zip -qr KodiSeekPreviewGenerator-win-x64.zip KodiSeekPreviewGenerator
-          sha256sum KodiSeekPreviewGenerator-win-x64.zip > SHA256SUMS.txt
-      - name: Publish Windows generator
-        run: |
-          set -euo pipefail
-          version_info="$(head -n 1 release/KodiSeekPreviewGenerator/Data/FFMPEG-VERSION.txt | tr -d '\r')"
-          notes="$(mktemp)"
-          cat >"$notes" <<EOF
-          Atualização do Kodi Seek Preview Generator para Windows x64.
-
-          - Corrigido um erro de arranque ao carregar estilos WinUI.
-          - Windows App SDK 2.7.0 e .NET 10.0.15 incluídos.
-          - FFmpeg incluído: $version_info
-          - Interface WinUI 3 com tema do Windows, controlos nativos de progresso e estado e seletor de pastas do Windows App SDK.
-          - Extraia o ZIP completo e abra KodiSeekPreviewGenerator/Kodi.exe.
-
-          O APK Android TV está disponível na [release Kodi 21.3 Seek Preview](https://github.com/${GH_REPO}/releases/tag/seek-preview-2026.10.10).
-          EOF
-          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release create "$RELEASE_TAG" --verify-tag --draft \
-              --title "Kodi 21.3 Seek Preview" --notes-file "$notes"
-          fi
-          gh release upload "$RELEASE_TAG" release/KodiSeekPreviewGenerator-win-x64.zip release/SHA256SUMS.txt --clobber
-          gh release edit "$RELEASE_TAG" --draft=false --latest=false
-\t'"$keep"
+          test "$(cat after.txt)" = "$expected"$'\t'"$keep"
           cat after.txt
           gh release view "${keep#refs/tags/}" --repo DigitalfoxPT/kodi --json tagName,isDraft,assets --jq '{tagName,isDraft,assets:[.assets[].name]}'
 
