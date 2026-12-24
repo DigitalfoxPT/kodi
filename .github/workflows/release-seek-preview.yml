@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   android:
-    if: github.ref == 'refs/heads/android-tv-seek-preview'
+    if: github.ref == 'refs/heads/android-tv-seek-preview' && !contains(github.event.head_commit.message, '[reuse-apk-2026.10.10]')
     uses: ./.github/workflows/build-android-tv.yml
     secrets: inherit
 
@@ -32,17 +32,34 @@ jobs:
 
   publish:
     needs: [android, windows]
+    if: >-
+      ${{ !cancelled() && needs.windows.result == 'success' &&
+          (needs.android.result == 'success' ||
+           (needs.android.result == 'skipped' && contains(github.event.head_commit.message, '[reuse-apk-2026.10.10]'))) }}
     runs-on: ubuntu-22.04
     permissions:
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      RELEASE_TAG: seek-preview-2026.10.10
+      RELEASE_TAG: seek-preview-2026.12.24
     steps:
       - uses: actions/checkout@v7.0.1
 
+      - name: Verify unchanged Android TV release
+        if: needs.android.result == 'skipped'
+        run: |
+          set -euo pipefail
+          mkdir -p release/android
+          cd release/android
+          apk=kodiapp-armeabi-v7a-release.apk
+          gh release download seek-preview-2026.10.10 -p "$apk" -p SHA256SUMS.txt
+          awk -v apk="$apk" '$2 == apk { print }' SHA256SUMS.txt | sha256sum --strict -c -
+          signer="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)"
+          "$signer" verify --print-certs "$apk"
+
       - name: Download Android APK
+        if: needs.android.result == 'success'
         uses: actions/download-artifact@v8.0.2
         with:
           name: kodi-21.3-android-tv-armv7-seek-preview
@@ -78,5 +95,6 @@ jobs:
               --title "Kodi 21.3 Seek Preview" \
               --notes-file docs/SEEK-PREVIEW-RELEASE.md
           fi
+          test "$(gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft')" = true
           gh release upload "$RELEASE_TAG" release/assets/* --clobber
           gh release edit "$RELEASE_TAG" --draft=false --latest
