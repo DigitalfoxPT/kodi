@@ -48,7 +48,7 @@ O leitor Android está em `xbmc/video/VideoGeneratedImageFileLoader.cpp` na raiz
 
 ## Desenvolvimento
 
-Os projetos `App`, `Core`, `Launcher` e os testes estão respetivamente em `src/` e `tests/`. A aplicação usa .NET 10 e os componentes WinUI e Runtime do Windows App SDK 2.7.0. O pacote portátil inclui os runtimes, FFmpeg 9.1, avisos de licença e `Data/FFMPEG-VERSION.txt`. O script `Trim-Package.ps1` retira os símbolos de depuração do gerador e os recursos MUI de idiomas além do português de Portugal e do inglês dos EUA.
+Os projetos `App`, `Core`, `Launcher` e os testes estão respetivamente em `src/` e `tests/`. A aplicação usa .NET 10.0.16 e os componentes WinUI e Runtime do Windows App SDK 2.7.2. O pacote portátil inclui os runtimes, FFmpeg 9.1, avisos de licença e `Data/FFMPEG-VERSION.txt`. O script `Trim-Package.ps1` retira os símbolos de depuração do gerador e os recursos MUI de idiomas além do português de Portugal e do inglês dos EUA.
 
 A referência para compilação e testes é `.github/workflows/build-seek-preview-generator.yml` na raiz do repositório. O publish .NET cria a aplicação em `Data`; o workflow acrescenta FFmpeg e compila o launcher `Kodi.exe` em C++. Os testes existentes verificam a escrita BIF e a abertura das janelas da aplicação/launcher.
 
