@@ -26,6 +26,9 @@ jobs:
         with:
           dotnet-version: 10.0.405
 
+      - name: Select the installed .NET 10 SDK
+        run: dotnet new globaljson --sdk-version 10.0.405 --roll-forward disable
+
       - name: Validate BIF writer
         run: >-
           dotnet run
@@ -70,6 +73,10 @@ jobs:
           if (-not (Test-Path -LiteralPath (Join-Path (Split-Path $application) "coreclr.dll"))) {
             throw "Missing self-contained .NET runtime"
           }
+          $runtime = Get-Content ([IO.Path]::ChangeExtension($application, ".runtimeconfig.json")) -Raw | ConvertFrom-Json
+          $core = $runtime.runtimeOptions.includedFrameworks | Where-Object name -eq 'Microsoft.NETCore.App'
+          if ($core.version -ne '10.0.16') { throw "Unexpected .NET runtime: $($core.version)" }
+          Write-Host "Bundled .NET runtime: $($core.version)"
           $resourceIndex = [IO.Path]::ChangeExtension($application, ".pri")
           if (-not (Test-Path -LiteralPath $resourceIndex -PathType Leaf)) {
             throw "Published application is missing the WinUI resource index"
