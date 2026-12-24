@@ -2,7 +2,6 @@ name: Release Windows Seek Preview Generator
 
 on:
   push:
-    branches: [android-tv-seek-preview]
     tags: ['seek-preview-generator-*']
 
 permissions:
@@ -13,43 +12,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  prune-tags:
-    if: github.repository == 'DigitalfoxPT/kodi' && github.ref == 'refs/heads/android-tv-seek-preview' && github.event.before == '3b4fc545f880e871c12285b8f095574209eec4ec' && github.run_attempt == 1
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Keep only the verified December Seek Preview tag
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          keep=refs/tags/seek-preview-2026.12.24
-          expected=8cade0559364546e1e7c77f5e42fa917bc3f919b
-          git init -q
-          git remote add origin https://github.com/DigitalfoxPT/kodi.git
-          gh auth setup-git
-          git ls-remote --tags --refs origin > before.txt
-          grep -Fx "$expected"$'\t'"$keep" before.txt
-          leases=()
-          deletes=()
-          while read -r sha ref; do
-            [[ "$ref" == refs/tags/* ]] && git check-ref-format "$ref" || exit 1
-            if [[ "$ref" == "$keep" ]]; then continue; fi
-            leases+=("--force-with-lease=$ref:$sha")
-            deletes+=(":$ref")
-          done < before.txt
-          echo "Tags to remove: ${#deletes[@]}"
-          if (( ${#deletes[@]} )); then
-            git push --atomic "${leases[@]}" origin "${deletes[@]}"
-          fi
-          git ls-remote --tags --refs origin > after.txt
-          test "$(cat after.txt)" = "$expected"$'\t'"$keep"
-          cat after.txt
-          gh release view "${keep#refs/tags/}" --repo DigitalfoxPT/kodi --json tagName,isDraft,assets --jq '{tagName,isDraft,assets:[.assets[].name]}'
-
   windows:
-    if: github.ref_type == 'tag'
     uses: ./.github/workflows/build-seek-preview-generator.yml
 
   publish:
