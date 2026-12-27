@@ -69,6 +69,7 @@ jobs:
           set -euo pipefail
           gh api "repos/$GH_REPO/actions/artifacts/18004231104/zip" > windows.zip
           echo "53229c7343e7afa85ec47a0475c34faef80ce5ea254300b691bc1f527ebe9017  windows.zip" | sha256sum --strict -c -
+          mkdir -p release/windows
           unzip -q windows.zip -d release/windows/KodiSeekPreviewGenerator
           echo "03f7ce3f2112c0d05fcaf054c1fd76d853b1b4d9df8cc7b747963116c43e8c95  release/windows/KodiSeekPreviewGenerator/Data/ffmpeg.exe" | sha256sum --strict -c -
 

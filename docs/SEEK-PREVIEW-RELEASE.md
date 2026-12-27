@@ -10,7 +10,7 @@ Esta release inclui as duas aplicações do projeto:
 
 - A janela acompanha os temas claro e escuro do Windows. Os cartões de biblioteca, progresso e atividade estão centrados e os contadores ficam visíveis com a janela maximizada.
 - A [compilação Windows 68dd86d](https://github.com/DigitalfoxPT/kodi/commit/68dd86d9faf43b32ac8a723eddbddb22c1863990) inclui o FFmpeg N-130976-g4bb3912254 com dav1d para acelerar a descodificação AV1 por CPU.
-- O formato BIF mantém-se. O gerador reutiliza os ficheiros válidos e atualizados.
+- As imagens continuam a ser geradas de 10 em 10 segundos. O formato BIF mantém-se. O gerador reutiliza os ficheiros válidos e atualizados.
 - Inclui .NET 10.0.16 e Windows App SDK 2.7.2.
 - Verificação do runtime incluído, testes de escrita BIF, auditoria NuGet e testes de arranque da aplicação e do launcher.
 
