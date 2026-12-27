@@ -1,6 +1,11 @@
 name: Build Windows Seek Preview Generator
 
 on:
+  push:
+    branches: [android-tv-seek-preview]
+    paths:
+      - 'tools/windows/KodiSeekPreviewGenerator/**'
+      - '.github/workflows/build-seek-preview-generator.yml'
   workflow_call:
   workflow_dispatch:
 
@@ -96,14 +101,14 @@ jobs:
 
       - name: Bundle FFmpeg
         env:
-          FFMPEG_VERSION: '9.1'
-          FFMPEG_SHA256: b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd
+          FFMPEG_URL: 'https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-27-12-42/ffmpeg-N-130976-g4bb3912254-win64-gpl.zip'
+          FFMPEG_SHA256: ae909812df796c5df57ada303423e672dae82475b28d04a63663f03925b14a71
         shell: pwsh
         run: |
-          $archive = Join-Path $env:RUNNER_TEMP "ffmpeg-release-essentials.zip"
-          $expanded = Join-Path $env:RUNNER_TEMP "ffmpeg-release-essentials"
+          $archive = Join-Path $env:RUNNER_TEMP "ffmpeg-win64-gpl.zip"
+          $expanded = Join-Path $env:RUNNER_TEMP "ffmpeg-win64-gpl"
           Invoke-WebRequest `
-            -Uri "https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-$env:FFMPEG_VERSION-essentials_build.zip" `
+            -Uri $env:FFMPEG_URL `
             -OutFile $archive
           if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $env:FFMPEG_SHA256) {
             throw "Bundled FFmpeg archive failed its SHA-256 check"
@@ -114,9 +119,13 @@ jobs:
           if ($null -eq $ffmpeg) {
             throw "ffmpeg.exe was not found in the downloaded archive"
           }
+          $decoders = & $ffmpeg.FullName -hide_banner -decoders
+          if ($LASTEXITCODE -ne 0 -or -not ($decoders -match '\blibdav1d\b')) {
+            throw "Bundled FFmpeg must support AV1 decoding via libdav1d"
+          }
           Copy-Item -LiteralPath $ffmpeg.FullName `
             -Destination "${{ runner.temp }}/KodiSeekPreviewGenerator/Data/ffmpeg.exe"
-          $ffmpegLicense = Join-Path $ffmpeg.Directory.Parent.FullName "LICENSE"
+          $ffmpegLicense = Join-Path $ffmpeg.Directory.Parent.FullName "LICENSE.txt"
           Copy-Item -LiteralPath $ffmpegLicense `
             -Destination "${{ runner.temp }}/KodiSeekPreviewGenerator/Data/FFMPEG-LICENSE.txt"
           & "${{ runner.temp }}/KodiSeekPreviewGenerator/Data/ffmpeg.exe" -version |

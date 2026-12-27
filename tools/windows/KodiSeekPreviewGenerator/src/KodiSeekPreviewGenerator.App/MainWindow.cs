@@ -44,7 +44,7 @@ public sealed class MainWindow : Window
     {
         Title = AppTitle;
 
-        var layout = new StackPanel { Spacing = 18 };
+        var layout = new StackPanel { Spacing = 14 };
         var header = new Grid { ColumnSpacing = 16 };
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -61,7 +61,7 @@ public sealed class MainWindow : Window
         {
             Text = AppTitle,
             TextWrapping = TextWrapping.Wrap,
-            FontSize = 30,
+            FontSize = 28,
             FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
         };
         AutomationProperties.SetHeadingLevel(title, AutomationHeadingLevel.Level1);
@@ -97,7 +97,7 @@ public sealed class MainWindow : Window
             Spacing = 10,
         };
         _browseButton = CreateButton("Escolher pasta", "\uE8B7");
-        _generateButton = CreateButton("Analisar e gerar previews", "\uE768");
+        _generateButton = CreateButton("Analisar e gerar previews", "\uE768", primary: true);
         _cancelButton = CreateButton("Cancelar", "\uE711");
         _cancelButton.IsEnabled = false;
         _browseButton.AccessKey = "P";
@@ -117,7 +117,7 @@ public sealed class MainWindow : Window
         overallHeader.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         overallHeader.Children.Add(new TextBlock
         {
-            Text = "Biblioteca",
+            Text = "Total de vídeos",
             FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
         });
         _generationProgressTextBlock = new TextBlock
@@ -155,7 +155,9 @@ public sealed class MainWindow : Window
         _currentVideoProgress = new ProgressBar();
         AutomationProperties.SetName(_currentVideoProgress, "Progresso do vídeo atual");
         progressContent.Children.Add(_currentVideoProgress);
-        layout.Children.Add(CreateCard(progressContent));
+        var progressCard = CreateCard(progressContent);
+        progressCard.Margin = new Thickness(0, 6, 0, 6);
+        layout.Children.Add(progressCard);
 
         _statusBar = new InfoBar
         {
@@ -164,30 +166,39 @@ public sealed class MainWindow : Window
             Title = "Pronto",
             Message = "Selecione a pasta e inicie a análise.",
         };
-        layout.Children.Add(_statusBar);
+        progressContent.Children.Add(_statusBar);
 
         var logContent = new StackPanel { Spacing = 10 };
         logContent.Children.Add(CreateSectionLabel("Atividade"));
 
+        var emptyLog = new TextBlock { Text = "A atividade aparece aqui quando iniciar a análise.", TextWrapping = TextWrapping.Wrap };
+        logContent.Children.Add(emptyLog);
         _logList = new ListView
         {
-            Height = 280,
+            MaxHeight = 200,
+            MinHeight = 48,
             SelectionMode = ListViewSelectionMode.None,
             ItemsSource = LogMessages,
         };
         AutomationProperties.SetName(_logList, "Registo de atividade");
         logContent.Children.Add(_logList);
+        _logList.Visibility = Visibility.Collapsed;
+        LogMessages.CollectionChanged += (_, _) =>
+        {
+            emptyLog.Visibility = LogMessages.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            _logList.Visibility = LogMessages.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        };
         layout.Children.Add(CreateCard(logContent));
 
         var page = new Grid
         {
             Padding = new Thickness(32, 28, 32, 36),
-            MaxWidth = 1680,
-            HorizontalAlignment = HorizontalAlignment.Stretch,
+            MaxWidth = 1440,
+            HorizontalAlignment = HorizontalAlignment.Center,
         };
         page.SizeChanged += (_, args) =>
         {
-            bool compact = args.NewSize.Width < 680;
+            bool compact = args.NewSize.Width < 640;
             page.Padding = compact ? new Thickness(16) : new Thickness(32, 28, 32, 36);
             buttonPanel.Orientation = compact ? Orientation.Vertical : Orientation.Horizontal;
         };
@@ -199,7 +210,13 @@ public sealed class MainWindow : Window
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
         };
-        _rootLayout = scroller;
+        scroller.SizeChanged += (_, e) => page.Width = Math.Max(0, e.NewSize.Width - 16);
+        var surface = (Grid)Microsoft.UI.Xaml.Markup.XamlReader.Load(
+            """<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Background="{ThemeResource SolidBackgroundFillColorBaseBrush}" />""");
+        surface.Children.Add(scroller);
+        _rootLayout = surface;
+        surface.ActualThemeChanged += (_, _) => ApplyTitleBarTheme();
+        surface.Loaded += (_, _) => ApplyTitleBarTheme();
         Content = _rootLayout;
 
         _rootLayout.Loaded += RootLayout_Loaded;
@@ -214,16 +231,18 @@ public sealed class MainWindow : Window
 
     public void ApplyWindowChrome()
     {
-        int honorDarkMode = 1;
-        _ = DwmSetWindowAttribute(WindowNative.GetWindowHandle(this),
-            DwmUseImmersiveDarkMode, ref honorDarkMode, sizeof(int));
+        ApplyTitleBarTheme();
 
-        string iconPath = Path.Combine(
-            AppContext.BaseDirectory,
-            "Assets",
-            "KodiSeekPreviewGenerator.ico");
+        string iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "KodiSeekPreviewGenerator.ico");
         if (File.Exists(iconPath))
             AppWindow.SetIcon(iconPath);
+    }
+
+    private void ApplyTitleBarTheme()
+    {
+        int honorDarkMode = _rootLayout.ActualTheme == ElementTheme.Dark ? 1 : 0;
+        _ = DwmSetWindowAttribute(WindowNative.GetWindowHandle(this),
+            DwmUseImmersiveDarkMode, ref honorDarkMode, sizeof(int));
     }
 
     private static Image CreateLogo(double size)
@@ -270,7 +289,7 @@ public sealed class MainWindow : Window
         logo.Source = bitmap;
     }
 
-    private static Button CreateButton(string text, string glyph)
+    private static Button CreateButton(string text, string glyph, bool primary = false)
     {
         var content = new StackPanel
         {
@@ -284,22 +303,27 @@ public sealed class MainWindow : Window
             VerticalAlignment = VerticalAlignment.Center,
         });
 
-        var button = new Button
-        {
-            Content = content,
-            MinHeight = 40,
-        };
+        var button = primary
+            ? (Button)Microsoft.UI.Xaml.Markup.XamlReader.Load(
+                """<Button xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Style="{ThemeResource AccentButtonStyle}" />""")
+            : new Button();
+        button.Content = content;
+        button.MinHeight = 36;
         AutomationProperties.SetName(button, text);
         return button;
     }
 
     private static Border CreateCard(UIElement child)
     {
-        return new Border
-        {
-            Padding = new Thickness(16),
-            Child = child,
-        };
+        var card = (Border)Microsoft.UI.Xaml.Markup.XamlReader.Load(
+            """
+            <Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="20,16" />
+            """);
+        card.Child = child;
+        return card;
     }
 
     private static TextBlock CreateSectionLabel(string text)
