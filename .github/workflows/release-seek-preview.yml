@@ -9,7 +9,6 @@ on:
       - 'docs/CONTRIBUTING.md'
       - 'tools/windows/KodiSeekPreviewGenerator/**'
       - '.github/workflows/build-seek-preview-generator.yml'
-      - '.github/workflows/release-seek-preview-generator.yml'
       - '.github/workflows/release-seek-preview.yml'
   workflow_dispatch:
 

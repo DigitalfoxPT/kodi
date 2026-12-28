@@ -75,7 +75,7 @@ Escolha o incremento mais alto aplicável e reponha os componentes inferiores a 
 4. Apenas se pretender distribuir exatamente o APK de outubro de 2026, inclua `[reuse-apk-2026.10.10]` na mensagem do último commit do push. O marcador identifica o APK original, independentemente do número da release. A cópia verificada está disponível em `1.0.0`. Não a utilize após alterações ao leitor ou ao formato BIF.
 5. Confirme os três ficheiros, os dois SHA-256 e os links `releases/latest` do [README](../README.md). Os artefactos temporários do Actions expiram após 30 dias.
 
-O [workflow exclusivo do Windows](../.github/workflows/release-seek-preview-generator.yml) usa etiquetas técnicas `seek-preview-generator-MAJOR.MINOR.PATCH` e não substitui a release conjunta. Publica apenas o ZIP e o respetivo SHA-256. Antes de o usar, reveja as notas fixas desse workflow.
+Para testar apenas o Windows, use o [workflow de compilação](../.github/workflows/build-seek-preview-generator.yml). Para publicar, use sempre a release conjunta, mesmo quando só o gerador muda.
 
 ### Ambiente de compilação
 
