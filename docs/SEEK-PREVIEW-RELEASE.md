@@ -1,4 +1,4 @@
-# Kodi 21.3 Seek Preview - 2026.12.28.1
+# Kodi 21.3 Seek Preview - 1.0.0
 
 Esta release inclui as duas aplicações do projeto:
 
@@ -15,7 +15,7 @@ Esta release inclui as duas aplicações do projeto:
 
 ## Android TV ARMv7
 
-O APK é o mesmo da [versão 2026.12.28](https://github.com/DigitalfoxPT/kodi/releases/tag/seek-preview-2026.12.28). A publicação verifica o SHA-256 original e a assinatura do APK. Se já instalou essa versão, basta atualizar o gerador Windows.
+O APK é o mesmo da [release anterior](https://github.com/DigitalfoxPT/kodi/releases/tag/seek-preview-2026.12.28). A publicação verifica o SHA-256 original e a assinatura do APK. Se já instalou essa versão, basta atualizar o gerador Windows.
 
 ## Dependências nativas pendentes
 

@@ -29,4 +29,4 @@ Get-FileHash .\KodiSeekPreviewGenerator-win-x64.zip -Algorithm SHA256
 Get-FileHash .\kodiapp-armeabi-v7a-release.apk -Algorithm SHA256
 ```
 
-[Guia técnico](docs/ANDROID-TV-SEEK-PREVIEW.md) · [Notas da versão](https://github.com/DigitalfoxPT/kodi/releases/latest) · [Documentação do gerador](tools/windows/KodiSeekPreviewGenerator/README.md)
+[Guia técnico](docs/ANDROID-TV-SEEK-PREVIEW.md) · [Numeração das versões](docs/ANDROID-TV-SEEK-PREVIEW.md#numeração-das-versões) · [Notas da versão](https://github.com/DigitalfoxPT/kodi/releases/latest) · [Documentação do gerador](tools/windows/KodiSeekPreviewGenerator/README.md)

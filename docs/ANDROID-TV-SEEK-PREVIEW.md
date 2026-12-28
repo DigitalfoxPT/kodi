@@ -53,17 +53,29 @@ Veja [as instruções do gerador](../tools/windows/KodiSeekPreviewGenerator/READ
 
 ## Compilação e publicação
 
-O [workflow conjunto](../.github/workflows/release-seek-preview.yml) publica o ZIP Windows x64, o APK Android TV ARMv7 e `SHA256SUMS.txt`. A versão de 28 de dezembro de 2026 usa o APK de outubro sem alterações. O job de publicação verifica o SHA-256 face ao ficheiro original e valida a assinatura com `apksigner`.
+O [workflow conjunto](../.github/workflows/release-seek-preview.yml) publica o ZIP Windows x64, o APK Android TV ARMv7 e `SHA256SUMS.txt`. A versão 1.0.0 usa o APK de outubro sem alterações. O job de publicação verifica o SHA-256 face ao ficheiro original e valida a assinatura com `apksigner`.
+
+### Numeração das versões
+
+A partir de `1.0.0`, o Seek Preview segue a numeração semântica `MAJOR.MINOR.PATCH`. A etiqueta Git da release conjunta é o número exato, sem prefixo, data ou quarto componente. O número do Kodi de base (21.3) é independente.
+
+| Alteração desde a última release | Exemplo |
+| --- | --- |
+| Correções, otimizações ou atualização de dependências compatíveis | `1.0.0` → `1.0.1` → `1.0.2` |
+| Funcionalidade nova compatível com as versões anteriores | `1.0.2` → `1.1.0` |
+| Alteração incompatível, por exemplo um BIF que os leitores anteriores não conseguem abrir | `1.1.0` → `2.0.0` |
+
+Escolha o incremento mais alto aplicável e reponha os componentes inferiores a zero. Uma atualização apenas do gerador também recebe uma nova versão conjunta, mesmo quando o APK é reutilizado. Consulte a [última release](https://github.com/DigitalfoxPT/kodi/releases/latest) antes de escolher o número. Preserve as etiquetas históricas e nunca reutilize um número publicado.
 
 ### Preparar a próxima versão
 
-1. Na branch `android-tv-seek-preview`, defina uma nova etiqueta em `RELEASE_TAG` no workflow conjunto. Cada versão publicada tem uma etiqueta própria.
+1. Na branch `android-tv-seek-preview`, defina `RELEASE_TAG` no workflow conjunto e use o mesmo número no título `# Kodi 21.3 Seek Preview - MAJOR.MINOR.PATCH` das notas. A publicação verifica que os dois valores coincidem.
 2. Verifique as alterações aos projetos. Alterações apenas ao gerador Windows, aos README e aos workflows indicados em `paths-ignore` não iniciam a publicação conjunta.
 3. Atualize as [notas da versão](SEEK-PREVIEW-RELEASE.md) por último. Um push com alterações a esse ficheiro inicia a publicação. Por predefinição, a execução compila ambas as aplicações. Use `[skip ci]` na mensagem para uma correção exclusivamente documental sem publicação.
-4. Apenas se pretender distribuir exatamente o APK de outubro de 2026, inclua `[reuse-apk-2026.10.10]` na mensagem do último commit do push. Essa opção ignora as alterações Android posteriores. Não a utilize após alterações ao leitor ou ao formato BIF.
-5. Confirme os três ficheiros na release e atualize as ligações no [README](../README.md). Os artefactos temporários do Actions expiram após 30 dias.
+4. Apenas se pretender distribuir exatamente o APK de outubro de 2026, inclua `[reuse-apk-2026.10.10]` na mensagem do último commit do push. O marcador identifica o APK original, independentemente do número da release. A cópia verificada está disponível em `1.0.0`. Não a utilize após alterações ao leitor ou ao formato BIF.
+5. Confirme os três ficheiros, os dois SHA-256 e os links `releases/latest` do [README](../README.md). Os artefactos temporários do Actions expiram após 30 dias.
 
-O [workflow exclusivo do Windows](../.github/workflows/release-seek-preview-generator.yml) responde a etiquetas `seek-preview-generator-*`. Publica apenas o ZIP e o respetivo SHA-256. Antes de o usar, reveja as notas fixas desse workflow.
+O [workflow exclusivo do Windows](../.github/workflows/release-seek-preview-generator.yml) usa etiquetas técnicas `seek-preview-generator-MAJOR.MINOR.PATCH` e não substitui a release conjunta. Publica apenas o ZIP e o respetivo SHA-256. Antes de o usar, reveja as notas fixas desse workflow.
 
 ### Ambiente de compilação
 
