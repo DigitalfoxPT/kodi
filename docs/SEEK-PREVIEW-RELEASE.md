@@ -1,4 +1,4 @@
-# Kodi 21.3 Seek Preview - 2026.12.28
+# Kodi 21.3 Seek Preview - 2026.12.28.1
 
 Esta release inclui as duas aplicações do projeto:
 
@@ -8,15 +8,14 @@ Esta release inclui as duas aplicações do projeto:
 
 ## Windows 11 26H2 x64
 
-- A compilação Native AOT reduz o tamanho do pacote e acelerou o primeiro arranque nos testes locais. Não é preciso instalar o .NET.
-- No topo da janela, escolha **Sistema**, **Claro** ou **Escuro** no botão **Tema**. A preferência fica guardada e pode mudar de tema durante a geração.
-- Ao fechar a janela durante a geração, a aplicação aguarda o cancelamento e a limpeza dos temporários.
+- A [compilação Windows f15755a](https://github.com/DigitalfoxPT/kodi/actions/runs/52209596829) atualiza o WebView2 para 1.0.4443.33, o Windows SDK BuildTools para 10.0.28000.3231 e o BuildTools MSIX para 1.7.261119100.
+- Mantém Native AOT e as opções **Sistema**, **Claro** e **Escuro**. Não é preciso instalar o .NET.
 - O gerador mantém a última pasta e reutiliza os BIF válidos. O formato e os intervalos de 10 segundos continuam iguais.
 - Inclui Windows App SDK 2.7.2 e FFmpeg N-130976-g4bb3912254 com dav1d para AV1.
 
 ## Android TV ARMv7
 
-O APK é o mesmo da [versão de 27 de dezembro](https://github.com/DigitalfoxPT/kodi/releases/tag/seek-preview-2026.12.27). A publicação verifica o SHA-256 original e a assinatura do APK. Se já instalou essa versão, basta atualizar o gerador Windows.
+O APK é o mesmo da [versão 2026.12.28](https://github.com/DigitalfoxPT/kodi/releases/tag/seek-preview-2026.12.28). A publicação verifica o SHA-256 original e a assinatura do APK. Se já instalou essa versão, basta atualizar o gerador Windows.
 
 ## Dependências nativas pendentes
 
