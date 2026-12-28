@@ -9,11 +9,12 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Microsoft.Windows.Storage.Pickers;
 using Windows.Storage;
+using WinRT;
 using WinRT.Interop;
 
 namespace KodiSeekPreviewGenerator;
 
-public sealed class MainWindow : Window
+public sealed partial class MainWindow : Window
 {
     internal const string AppTitle = "Kodi 21.3 Seek Preview";
 
@@ -37,6 +38,8 @@ public sealed class MainWindow : Window
 
     private CancellationTokenSource? _generationCancellation;
     private bool _initialAnalysisStarted;
+    private bool _closeAfterCancellation;
+    private AppSettings.SettingsDocument _settings = AppSettings.Load();
 
     public ObservableCollection<string> LogMessages { get; } = [];
 
@@ -48,6 +51,13 @@ public sealed class MainWindow : Window
         var header = new Grid { ColumnSpacing = 16 };
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+        header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        header.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        header.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        var themeButton = CreateThemeButton();
+        Grid.SetColumn(themeButton, 2);
+        header.Children.Add(themeButton);
 
         var logoContainer = CreateLogo(62);
         header.Children.Add(logoContainer);
@@ -178,13 +188,18 @@ public sealed class MainWindow : Window
             MaxHeight = 200,
             MinHeight = 48,
             SelectionMode = ListViewSelectionMode.None,
-            ItemsSource = LogMessages,
         };
         AutomationProperties.SetName(_logList, "Registo de atividade");
         logContent.Children.Add(_logList);
         _logList.Visibility = Visibility.Collapsed;
-        LogMessages.CollectionChanged += (_, _) =>
+        LogMessages.CollectionChanged += (_, change) =>
         {
+            if (change.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Reset)
+                _logList.Items.Clear();
+            else if (change.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Add)
+                _logList.Items.Add(LogMessages[^1]);
+            else if (change.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Remove)
+                _logList.Items.RemoveAt(change.OldStartingIndex);
             emptyLog.Visibility = LogMessages.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             _logList.Visibility = LogMessages.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         };
@@ -200,6 +215,10 @@ public sealed class MainWindow : Window
         {
             bool compact = args.NewSize.Width < 640;
             page.Padding = compact ? new Thickness(16) : new Thickness(32, 28, 32, 36);
+            Grid.SetRow(themeButton, compact ? 1 : 0);
+            Grid.SetColumn(themeButton, compact ? 0 : 2);
+            Grid.SetColumnSpan(themeButton, compact ? 3 : 1);
+            themeButton.Margin = compact ? new Thickness(0, 12, 0, 0) : new Thickness(0);
             buttonPanel.Orientation = compact ? Orientation.Vertical : Orientation.Horizontal;
         };
         page.Children.Add(layout);
@@ -211,10 +230,10 @@ public sealed class MainWindow : Window
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
         };
         scroller.SizeChanged += (_, e) => page.Width = Math.Max(0, e.NewSize.Width - 16);
-        var surface = (Grid)Microsoft.UI.Xaml.Markup.XamlReader.Load(
-            """<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Background="{ThemeResource SolidBackgroundFillColorBaseBrush}" />""");
+        var surface = new Grid { Style = Application.Current.Resources["PreviewSurface"].As<Style>() };
         surface.Children.Add(scroller);
         _rootLayout = surface;
+        surface.RequestedTheme = SelectedTheme;
         surface.ActualThemeChanged += (_, _) => ApplyTitleBarTheme();
         surface.Loaded += (_, _) => ApplyTitleBarTheme();
         Content = _rootLayout;
@@ -223,10 +242,88 @@ public sealed class MainWindow : Window
         _browseButton.Click += BrowseButton_Click;
         _generateButton.Click += GenerateButton_Click;
         _cancelButton.Click += CancelButton_Click;
+        AppWindow.Closing += (_, args) =>
+        {
+            if (_generationCancellation is null)
+                return;
 
-        string? lastFolder = AppSettings.LoadLastFolder();
+            // Let the generator stop FFmpeg and remove partial files before exiting.
+            args.Cancel = true;
+            _closeAfterCancellation = true;
+            _generationCancellation.Cancel();
+        };
+
+        string? lastFolder = _settings.LastFolder;
         if (!string.IsNullOrWhiteSpace(lastFolder) && Directory.Exists(lastFolder))
             _folderPathBox.Text = lastFolder;
+    }
+
+    private ElementTheme SelectedTheme => _settings.Theme switch
+    {
+        "Light" => ElementTheme.Light,
+        "Dark" => ElementTheme.Dark,
+        _ => ElementTheme.Default,
+    };
+
+    private DropDownButton CreateThemeButton()
+    {
+        var menu = new MenuFlyout();
+        var label = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
+        var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        content.Children.Add(new FontIcon { Glyph = "\uE790", FontSize = 16 });
+        content.Children.Add(label);
+        var button = new DropDownButton
+        {
+            Content = content,
+            Flyout = menu,
+            MinHeight = 36,
+            VerticalAlignment = VerticalAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Left,
+        };
+        ToolTipService.SetToolTip(button, "Escolher tema");
+
+        void UpdateLabel(string name)
+        {
+            label.Text = $"Tema · {name}";
+            AutomationProperties.SetName(button, $"Tema · {name}");
+        }
+
+        void AddOption(string name, ElementTheme theme)
+        {
+            var item = new RadioMenuFlyoutItem
+            {
+                Text = name,
+                GroupName = "Appearance",
+                IsChecked = theme == SelectedTheme,
+            };
+            if (item.IsChecked)
+                UpdateLabel(name);
+            item.Click += (_, _) =>
+            {
+                _settings = _settings with { Theme = theme.ToString() };
+                _rootLayout.RequestedTheme = theme;
+                UpdateLabel(name);
+                SaveSettings();
+            };
+            menu.Items.Add(item);
+        }
+
+        AddOption("Sistema", ElementTheme.Default);
+        AddOption("Claro", ElementTheme.Light);
+        AddOption("Escuro", ElementTheme.Dark);
+        return button;
+    }
+
+    private void SaveSettings()
+    {
+        try
+        {
+            AppSettings.Save(_settings);
+        }
+        catch (Exception exception)
+        {
+            SetStatus(InfoBarSeverity.Warning, "Não foi possível guardar as preferências", exception.Message);
+        }
     }
 
     public void ApplyWindowChrome()
@@ -303,10 +400,9 @@ public sealed class MainWindow : Window
             VerticalAlignment = VerticalAlignment.Center,
         });
 
-        var button = primary
-            ? (Button)Microsoft.UI.Xaml.Markup.XamlReader.Load(
-                """<Button xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Style="{ThemeResource AccentButtonStyle}" />""")
-            : new Button();
+        var button = new Button();
+        if (primary)
+            button.Style = Application.Current.Resources["AccentButtonStyle"].As<Style>();
         button.Content = content;
         button.MinHeight = 36;
         AutomationProperties.SetName(button, text);
@@ -315,13 +411,7 @@ public sealed class MainWindow : Window
 
     private static Border CreateCard(UIElement child)
     {
-        var card = (Border)Microsoft.UI.Xaml.Markup.XamlReader.Load(
-            """
-            <Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1" CornerRadius="8" Padding="20,16" />
-            """);
+        var card = new Border { Style = Application.Current.Resources["PreviewCard"].As<Style>() };
         card.Child = child;
         return card;
     }
@@ -358,7 +448,8 @@ public sealed class MainWindow : Window
                 return;
 
             _folderPathBox.Text = folder.Path;
-            AppSettings.SaveLastFolder(folder.Path);
+            _settings = _settings with { LastFolder = folder.Path };
+            SaveSettings();
         }
         catch (Exception exception)
         {
@@ -451,6 +542,8 @@ public sealed class MainWindow : Window
             _generationCancellation = null;
             _overallProgress.IsIndeterminate = false;
             SetBusy(false);
+            if (_closeAfterCancellation)
+                DispatcherQueue.TryEnqueue(() => Close());
         }
     }
 

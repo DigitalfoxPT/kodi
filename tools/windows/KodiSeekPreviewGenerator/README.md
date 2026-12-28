@@ -24,7 +24,7 @@ A última pasta fica guardada em `%LOCALAPPDATA%/KodiSeekPreviewGenerator/settin
 
 Não é instalado nem executado qualquer serviço. A aplicação só trabalha quando é aberta pelo utilizador.
 
-A janela segue o tema do Windows. Os cartões de biblioteca, progresso e atividade ocupam uma coluna centrada com até 1440 unidades lógicas. Os contadores ficam à direita das barras, mesmo com nomes de vídeo longos.
+O botão **Tema** permite seguir o Windows (Sistema, por defeito) ou escolher Claro ou Escuro. A escolha fica guardada no mesmo `settings.json` da pasta. Ficheiros de configuração anteriores continuam a funcionar. Ao fechar durante a geração, a janela aguarda o cancelamento e a limpeza dos temporários. Os cartões de biblioteca, progresso e atividade ocupam uma coluna centrada com até 1440 unidades lógicas. Os contadores ficam à direita das barras, mesmo com nomes de vídeo longos.
 
 A compilação Windows verifica o SHA-256 do arquivo do FFmpeg e exige o descodificador `libdav1d`. A seleção de imagens e o formato BIF mantêm-se. Os BIF válidos existentes continuam a ser reutilizados.
 
@@ -52,7 +52,7 @@ O leitor Android está em `xbmc/video/VideoGeneratedImageFileLoader.cpp` na raiz
 
 ## Desenvolvimento
 
-Os projetos `App`, `Core`, `Launcher` e os testes estão respetivamente em `src/` e `tests/`. A aplicação usa .NET 10.0.16 e os componentes WinUI e Runtime do Windows App SDK 2.7.2. O pacote portátil inclui os runtimes, FFmpeg N-130976-g4bb3912254 com dav1d para AV1, avisos de licença e `Data/FFMPEG-VERSION.txt`. O script `Trim-Package.ps1` retira os símbolos de depuração do gerador e os recursos MUI de idiomas além do português de Portugal e do inglês dos EUA.
+Os projetos `App`, `Core`, `Launcher` e os testes estão respetivamente em `src/` e `tests/`. A aplicação usa .NET 10.0.16 e os componentes WinUI e Runtime do Windows App SDK 2.7.2. A publicação Release usa Native AOT e requer as ferramentas C++ para ambiente de trabalho do Visual Studio e o Windows SDK. O pacote portátil inclui os componentes do Windows App SDK, FFmpeg N-130976-g4bb3912254 com dav1d para AV1, avisos de licença e `Data/FFMPEG-VERSION.txt`. O script `Trim-Package.ps1` retira os símbolos de depuração do gerador e os recursos MUI de idiomas além do português de Portugal e do inglês dos EUA.
 
 A referência para compilação e testes é `.github/workflows/build-seek-preview-generator.yml` na raiz do repositório. O publish .NET cria a aplicação em `Data`; o workflow acrescenta FFmpeg e compila o launcher `Kodi.exe` em C++. Os testes existentes verificam a escrita BIF e a abertura das janelas da aplicação/launcher.
 

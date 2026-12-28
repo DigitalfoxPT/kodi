@@ -53,7 +53,7 @@ Veja [as instruções do gerador](../tools/windows/KodiSeekPreviewGenerator/READ
 
 ## Compilação e publicação
 
-O [workflow conjunto](../.github/workflows/release-seek-preview.yml) publica o ZIP Windows x64, o APK Android TV ARMv7 e `SHA256SUMS.txt`. A versão de 24 de dezembro de 2026 usa o APK de outubro sem alterações. O job de publicação verifica o SHA-256 face ao ficheiro original e valida a assinatura com `apksigner`.
+O [workflow conjunto](../.github/workflows/release-seek-preview.yml) publica o ZIP Windows x64, o APK Android TV ARMv7 e `SHA256SUMS.txt`. A versão de 28 de dezembro de 2026 usa o APK de outubro sem alterações. O job de publicação verifica o SHA-256 face ao ficheiro original e valida a assinatura com `apksigner`.
 
 ### Preparar a próxima versão
 
@@ -68,7 +68,7 @@ O [workflow exclusivo do Windows](../.github/workflows/release-seek-preview-gene
 ### Ambiente de compilação
 
 - [Android TV](../.github/workflows/build-android-tv.yml). Ubuntu 22.04, Java 17, NDK 21.4.7075529, plataforma Android 34, Build Tools 33.0.1 e API NDK 30. A compilação ARMv7 requer o segredo `ANDROID_KEYSTORE_BASE64` para preservar a assinatura.
-- [Windows](../.github/workflows/build-seek-preview-generator.yml). Windows Server 2025, .NET SDK 10.0.405, runtime 10.0.16, WinUI e Runtime do Windows App SDK 2.7.2. O processo verifica o SHA-256 do FFmpeg 9.1, testa a aplicação e compila o launcher com as ferramentas C++ do Visual Studio.
+- [Windows](../.github/workflows/build-seek-preview-generator.yml). Windows Server 2025, .NET SDK 10.0.405, Native AOT com .NET 10.0.16, WinUI e Runtime do Windows App SDK 2.7.2. O processo verifica o SHA-256 do FFmpeg N-130976-g4bb3912254, confirma o suporte para dav1d, testa a aplicação e compila o launcher com as ferramentas C++ do Visual Studio.
 
 Na raiz do repositório, com o SDK indicado, execute os testes e publique a aplicação Windows localmente.
 

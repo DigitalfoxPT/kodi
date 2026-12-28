@@ -1,40 +1,42 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace KodiSeekPreviewGenerator;
 
-internal static class AppSettings
+internal static partial class AppSettings
 {
-    private sealed record SettingsDocument(string? LastFolder);
+    [JsonSerializable(typeof(SettingsDocument))]
+    [JsonSourceGenerationOptions(WriteIndented = true)]
+    private sealed partial class SettingsContext : JsonSerializerContext { }
+
+    internal sealed record SettingsDocument(string? LastFolder = null, string? Theme = null);
 
     private static readonly string SettingsFolder = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "KodiSeekPreviewGenerator");
     private static readonly string SettingsPath = Path.Combine(SettingsFolder, "settings.json");
 
-    public static string? LoadLastFolder()
+    public static SettingsDocument Load()
     {
         try
         {
             if (!File.Exists(SettingsPath))
-                return null;
-            SettingsDocument? settings = JsonSerializer.Deserialize<SettingsDocument>(
-                File.ReadAllText(SettingsPath));
-            return settings?.LastFolder;
+                return new();
+            SettingsDocument? settings = JsonSerializer.Deserialize(
+                File.ReadAllText(SettingsPath), SettingsContext.Default.SettingsDocument);
+            return settings ?? new();
         }
         catch
         {
-            return null;
+            return new();
         }
     }
 
-    public static void SaveLastFolder(string folder)
+    public static void Save(SettingsDocument settings)
     {
         Directory.CreateDirectory(SettingsFolder);
         File.WriteAllText(
             SettingsPath,
-            JsonSerializer.Serialize(new SettingsDocument(folder), new JsonSerializerOptions
-            {
-                WriteIndented = true,
-            }));
+            JsonSerializer.Serialize(settings, SettingsContext.Default.SettingsDocument));
     }
 }

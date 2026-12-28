@@ -8,6 +8,8 @@
     <ApplicationIcon>Assets\KodiSeekPreviewGenerator.ico</ApplicationIcon>
     <Platforms>x64</Platforms>
     <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <PublishAot Condition="'$(Configuration)' == 'Release'">true</PublishAot>
+    <IlcOptimizationPreference>Speed</IlcOptimizationPreference>
     <UseWinUI>true</UseWinUI>
     <!-- Generate the PRI for WinUI themes, even though the app is unpackaged. -->
     <EnableMsixTooling>true</EnableMsixTooling>

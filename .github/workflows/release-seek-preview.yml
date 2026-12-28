@@ -42,7 +42,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      RELEASE_TAG: seek-preview-2026.12.27
+      RELEASE_TAG: seek-preview-2026.12.28
     steps:
       - uses: actions/checkout@v7.0.1
 

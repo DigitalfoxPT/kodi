@@ -8,7 +8,9 @@ O gerador Windows cria um ficheiro `.bif` junto de cada vídeo, com imagens a ca
 2. Extraia o ZIP completo. Abra `KodiSeekPreviewGenerator/Kodi.exe` e mantenha a pasta `Data` ao lado.
 3. Clique em **Escolher pasta**, selecione a pasta principal dos vídeos e clique em **Analisar e gerar previews**.
 
-O ZIP inclui o .NET 10.0.16, os componentes WinUI e Runtime do Windows App SDK 2.7.2 e o FFmpeg N-130976-g4bb3912254 com dav1d para acelerar a descodificação AV1. A interface adapta-se aos temas claro e escuro do Windows. O gerador reutiliza os BIF válidos e atualizados.
+No topo, **Tema** permite escolher **Sistema** (predefinição), **Claro** ou **Escuro**. A mudança é imediata e fica guardada para a próxima abertura.
+
+O gerador é compilado com Native AOT (.NET 10) e inclui Windows App SDK 2.7.2 e FFmpeg N-130976-g4bb3912254 com dav1d para AV1. Não é necessário instalar o .NET. Os BIF válidos e atualizados são reutilizados.
 
 ## Android TV ARMv7
 

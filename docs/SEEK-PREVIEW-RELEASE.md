@@ -1,22 +1,22 @@
-# Kodi 21.3 Seek Preview - 2026.12.27
+# Kodi 21.3 Seek Preview - 2026.12.28
 
 Esta release inclui as duas aplicações do projeto:
 
 - `kodiapp-armeabi-v7a-release.apk`: Kodi 21.3 para Android TV ARMv7, com previews de navegação a partir de ficheiros BIF.
-- `KodiSeekPreviewGenerator-win-x64.zip`: gerador de previews para Windows x64, com .NET e Windows App SDK incluídos. Extraia o ZIP completo e abra `KodiSeekPreviewGenerator/Kodi.exe` e mantenha a pasta `Data` ao lado.
+- `KodiSeekPreviewGenerator-win-x64.zip`: gerador de previews para Windows x64, com Native AOT e Windows App SDK. Extraia o ZIP completo, abra `KodiSeekPreviewGenerator/Kodi.exe` e mantenha a pasta `Data` ao lado.
 - `SHA256SUMS.txt`: hashes SHA-256 dos dois downloads.
 
 ## Windows 11 26H2 x64
 
-- A janela acompanha os temas claro e escuro do Windows. Os cartões de biblioteca, progresso e atividade estão centrados e os contadores ficam visíveis com a janela maximizada.
-- A [compilação Windows 68dd86d](https://github.com/DigitalfoxPT/kodi/commit/68dd86d9faf43b32ac8a723eddbddb22c1863990) inclui o FFmpeg N-130976-g4bb3912254 com dav1d para acelerar a descodificação AV1 por CPU.
-- As imagens continuam a ser geradas de 10 em 10 segundos. O formato BIF mantém-se. O gerador reutiliza os ficheiros válidos e atualizados.
-- Inclui .NET 10.0.16 e Windows App SDK 2.7.2.
-- Verificação do runtime incluído, testes de escrita BIF, auditoria NuGet e testes de arranque da aplicação e do launcher.
+- A compilação Native AOT reduz o tamanho do pacote e acelerou o primeiro arranque nos testes locais. Não é preciso instalar o .NET.
+- No topo da janela, escolha **Sistema**, **Claro** ou **Escuro** no botão **Tema**. A preferência fica guardada e pode mudar de tema durante a geração.
+- Ao fechar a janela durante a geração, a aplicação aguarda o cancelamento e a limpeza dos temporários.
+- O gerador mantém a última pasta e reutiliza os BIF válidos. O formato e os intervalos de 10 segundos continuam iguais.
+- Inclui Windows App SDK 2.7.2 e FFmpeg N-130976-g4bb3912254 com dav1d para AV1.
 
 ## Android TV ARMv7
 
-O APK é o mesmo da [versão de 24 de dezembro](https://github.com/DigitalfoxPT/kodi/releases/tag/seek-preview-2026.12.24). A publicação verifica o SHA-256 original e a assinatura do APK. Se já instalou essa versão, basta atualizar o gerador Windows.
+O APK é o mesmo da [versão de 27 de dezembro](https://github.com/DigitalfoxPT/kodi/releases/tag/seek-preview-2026.12.27). A publicação verifica o SHA-256 original e a assinatura do APK. Se já instalou essa versão, basta atualizar o gerador Windows.
 
 ## Dependências nativas pendentes
 
