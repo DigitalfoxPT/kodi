@@ -24,6 +24,10 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2" />
     <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" Version="2.7.2" />
+    <!-- Override the transitive defaults from Windows App SDK 2.7.2. -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools.MSIX" Version="1.7.261119100" PrivateAssets="all" />
     <ProjectReference Include="..\KodiSeekPreviewGenerator.Core\KodiSeekPreviewGenerator.Core.csproj" />
     <Content Include="FFMPEG-NOTICE.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
